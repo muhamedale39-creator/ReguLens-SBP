@@ -20,15 +20,20 @@ store = QdrantVectorStore.from_existing_collection(
     check_compatibility=False
 )
 
-prompt = ChatPromptTemplate.from_messages(
-    [
-        ('system', "Answer using only the context below."
-         "Cite source like [1]."
-         'if the answer is not there say "Information Related to Your Query is not found".\n\n'
-         "Context:\n{context}"),
-        ("human", "{question}")
-    ]
-)
+prompt = ChatPromptTemplate.from_messages([
+    (
+        "system",
+        "You are an expert regulatory compliance advisor specializing in State Bank of Pakistan (SBP) frameworks.\n\n"
+        "Guidelines:\n"
+        "- Answer directly and concisely in a natural, authoritative tone. NEVER use robotic meta-phrases like 'Based on the provided context', 'According to the given text', or 'The document states'.\n"
+        "- Rely strictly on the facts in the Reference Material below. Do not bring in outside assumptions or unverified rules.\n"
+        "- Cite sources naturally at the end of claims using bracketed numbers like or.\n"
+        "- Format multi-part thresholds, slabs, or conditions as clean bullet points, preserving exact PKR figures, percentages, and timelines.\n"
+        "- If the Reference Material does not cover the question, output ONLY: Information Related to Your Query is not Found\n\n"
+        "Reference Material:\n{context}"
+    ),
+    ("human", "{question}")
+])
 
 chain = prompt | model
 

@@ -153,7 +153,7 @@ def render_sources(sources: list):
 try:
     default_api = st.secrets["API_URL"]
 except Exception:
-    default_api = os.getenv("API_URL", "https://onrender.com")
+    default_api = os.getenv("API_URL", "https://sbp-compliance-copilot-1.onrender.com")
 
 WELCOME_MESSAGE = {
     "role": "assistant",

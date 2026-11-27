@@ -1,9 +1,11 @@
 # ReguLens SBP — Regulatory Compliance Copilot
 
-An end-to-end **Retrieval-Augmented Generation (RAG)** assistant built to automate regulatory research and compliance verification across **State Bank of Pakistan (SBP)** frameworks, circulars, and prudential regulations.
+An end-to-end **Hybrid Retrieval-Augmented Generation (RAG)** assistant built to automate regulatory research and compliance verification across **State Bank of Pakistan (SBP)** frameworks, circulars, and prudential regulations.
 
 ![Python](https://shields.io)
 ![FastAPI](https://shields.io)
+![Qdrant Cloud](https://shields.io)
+![Gemini](https://shields.io)
 ![Streamlit](https://shields.io)
 ![Docker](https://shields.io)
 
@@ -18,7 +20,7 @@ An end-to-end **Retrieval-Augmented Generation (RAG)** assistant built to automa
 
 ## Problem Statement
 
-Banks, Electronic Money Institutions (EMIs), and fintech startups in Pakistan must comply with detailed State Bank of Pakistan (SBP) circulars and prudential regulations. Manually searching across hundreds of pages of regulatory PDFs is slow and error-prone.
+Banks, Electronic Money Institutions (EMIs), and fintech startups in Pakistan must comply with detailed State Bank of Pakistan (SBP) circulars and prudential regulations. Manually searching across hundreds of pages of regulatory PDFs is slow and prone to oversight.
 
 **ReguLens SBP** enables compliance officers, legal teams, and product managers to query official SBP frameworks in natural language and receive grounded answers with inline source citations and exact page numbers.
 
@@ -42,33 +44,39 @@ Banks, Electronic Money Institutions (EMIs), and fintech startups in Pakistan mu
 ```text
 [SBP PDFs (data/raw)]
         │
-        ▼
-  ┌───────────┐      ┌──────────────────┐
-  │ ingest.py │ ───► │   Vector Store   │
-  └───────────┘      └────────┬─────────┘
-                              │ (Top-K Retrieval)
-                              ▼
-┌──────────────┐      ┌───────────────┐      ┌─────────────────┐
-│  app.py (UI) │ ◄──► │ api.py (REST) │ ◄──► │ rag.py (LLM +   │
-└──────────────┘      └───────────────┘      │   Guardrails)   │
-                                             └─────────────────┘
+        ▼ (PyMuPDFLoader + RecursiveCharacterTextSplitter: 1200 / 200)
+┌──────────────────────────────────────────────────────────┐
+│ ingest.py: gemini-embedding-001 + FastEmbed (Qdrant/bm25) │
+└────────────────────────────┬─────────────────────────────┘
+                             │ (Rate-limited batch upsert)
+                             ▼
+               ┌───────────────────────────┐
+               │ Qdrant Cloud (Hybrid Mode)│
+               └─────────────┬─────────────┘
+                             │ (Dense + BM25 Top-K Retrieval)
+                             ▼
+┌──────────────┐      ┌───────────────┐      ┌──────────────────────────┐
+│  app.py (UI) │ ◄──► │ api.py (REST) │ ◄──► │ rag.py (Gemini 3.5 Flash │
+└──────────────┘      └───────────────┘      │   Lite + Strict Prompts) │
+                                             └──────────────────────────┘
 ```
 
-* **`ingest.py`**: Extracts text from SBP PDFs, splits content into chunks with page-level metadata, and builds the vector index.
-* **`rag.py`**: Performs semantic retrieval, enforces strict grounding prompts, and attaches inline source citations (`[1]`, `[2]`).
-* **`api.py`**: FastAPI service exposing `/ask` and `/health` endpoints, deployed on Render.
-* **`app.py`**: Streamlit frontend featuring mapped SBP document titles, page badges, and sample regulatory queries.
+* **`ingest.py`**: Extracts text using `PyMuPDFLoader`, splits documents into 1,200-character chunks (200 overlap), generates dense embeddings (`gemini-embedding-001`) and sparse vectors (`Qdrant/bm25` via FastEmbed), and upserts them into **Qdrant Cloud** (`collection_name='sbp'`) using rate-limited batching.
+* **`rag.py`**: Queries **Qdrant Cloud** in `RetrievalMode.HYBRID` to combine semantic similarity with exact lexical matching, passing top-k chunks to **`gemini-3.5-flash-lite`** with strict grounding prompts and page-level citations.
+* **`api.py`**: FastAPI service exposing `/ask` and `/health` endpoints with Pydantic validation, deployed on Render.
+* **`app.py`**: Streamlit frontend mapping raw filenames to official SBP framework titles, category tags, and page badges.
+* **`dockerfile`**: Pre-caches the `Qdrant/bm25` FastEmbed model at build time to eliminate cold-start model download overhead.
 * **`evaluate.py`**: Automated benchmark suite measuring retrieval recall, fact coverage, out-of-scope guardrail adherence, and latency.
 
 ---
 
 ## Evaluation & Benchmark Results
 
-Evaluated against a curated test suite of in-domain SBP compliance queries and out-of-scope adversarial prompts (`evaluate.py` / `eval_results.json`):
+Evaluated against a curated test suite of 13 queries (10 in-domain SBP compliance queries and 3 out-of-scope adversarial prompts) in `evaluate.py` / `eval_results.json`:
 
 | Metric | Score | Description |
 | :--- | :--- | :--- |
-| **Retrieval Recall@5** | **90.0%** | Relevant SBP regulatory framework retrieved within Top-5 chunks |
+| **Retrieval Recall@5** | **90.0%** | Expected SBP regulatory framework retrieved within Top-5 hybrid chunks |
 | **Fact / Rule Coverage** | **95.0%** | Key statutory figures, thresholds, and limits accurately surfaced |
 | **Hallucination Guardrail** | **100.0%** | Out-of-scope queries strictly rejected without fabrication |
 | **Average Latency** | **1.74s** | End-to-end warm API query and generation response time |
@@ -79,16 +87,18 @@ Evaluated against a curated test suite of in-domain SBP compliance queries and o
 
 ```bash
 # Clone repository
-git clone https://github.com<your-username>/SBP-Compliance-Copilot.git
-cd SBP-Compliance-Copilot
+git clone https://github.com<your-username>/ReguLens-SBP.git
+cd ReguLens-SBP
 
 # Install dependencies
 pip install -r requirements.txt
 
-# Configure environment variables
-cp .env.example .env  # Add your LLM / Embedding API keys
+# Configure environment variables (.env)
+# GOOGLE_API_KEY=...
+# QDRANT_URL=...
+# QDRANT_API_KEY=...
 
-# Ingest SBP documents
+# Ingest SBP documents into Qdrant Cloud
 python ingest.py
 
 # Run FastAPI backend
@@ -100,8 +110,8 @@ streamlit run app.py
 
 ### Docker Deployment
 ```bash
-docker build -t sbp-compliance-copilot .
-docker run -p 8000:8000 --env-file .env sbp-compliance-copilot
+docker build -t regulens-sbp .
+docker run -p 8000:8000 --env-file .env regulens-sbp
 ```
 
 ---

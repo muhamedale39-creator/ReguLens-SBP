@@ -1,4 +1,5 @@
 import os
+import html
 import requests
 import streamlit as st
 
@@ -8,6 +9,42 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+DOCUMENT_META = {
+    "bcfrf.pdf": {
+        "title": "Business Conduct & Fair Treatment Framework (BC&FRF)",
+        "tag": "Conduct & Consumer Protection",
+    },
+    "C3-Enclosure-Regulations-EMIs.pdf": {
+        "title": "Regulations for Electronic Money Institutions (EMIs)",
+        "tag": "EMI Regulations",
+    },
+    "digital_banks.pdf": {
+        "title": "Licensing & Regulatory Framework for Digital Banks",
+        "tag": "Digital Banking",
+    },
+    "CL33-Annex-B.pdf": {
+        "title": "AML / CFT / CPF Regulations for SBP-REs",
+        "tag": "AML / CFT",
+    },
+    "PRs-Consumer.pdf": {
+        "title": "Prudential Regulations for Consumer Financing",
+        "tag": "Consumer Finance",
+    },
+    "BPRD_Circular_No_10.pdf": {
+        "title": "Branchless Banking Regulations (BPRD Circular No. 10)",
+        "tag": "Branchless Banking",
+    },
+}
+
+
+def format_source_meta(raw_path: str) -> dict:
+    filename = os.path.basename(str(raw_path).replace("\\", "/"))
+    return DOCUMENT_META.get(
+        filename,
+        {"title": filename, "tag": "SBP Circular"},
+    )
+
+
 st.markdown(
     """
     <style>
@@ -15,8 +52,8 @@ st.markdown(
         background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
         padding: 1.5rem 2rem;
         border-radius: 12px;
-        color: white;
-        margin-bottom: 1.5rem;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
         box-shadow: 0 4px 12px rgba(6, 78, 59, 0.15);
     }
     .main-header h1 {
@@ -24,27 +61,57 @@ st.markdown(
         font-size: 1.9rem;
         font-weight: 700;
         letter-spacing: -0.5px;
+        color: #ffffff;
     }
     .main-header p {
         margin: 0.4rem 0 0 0;
         opacity: 0.9;
         font-size: 0.98rem;
+        color: #ecfdf5;
     }
     .source-card {
-        background-color: #f8fafc;
+        background-color: rgba(4, 120, 87, 0.06);
+        border: 1px solid rgba(4, 120, 87, 0.2);
         border-left: 4px solid #047857;
-        padding: 0.75rem 1rem;
+        padding: 0.8rem 1rem;
         border-radius: 6px;
         margin-bottom: 0.6rem;
         font-size: 0.9rem;
     }
+    .source-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem;
+        margin-bottom: 0.3rem;
+    }
     .source-title {
         font-weight: 600;
-        color: #064e3b;
-        margin-bottom: 0.25rem;
+        color: #059669;
+    }
+    .source-badges {
+        display: flex;
+        gap: 0.4rem;
+        align-items: center;
+    }
+    .badge-tag {
+        background-color: rgba(4, 120, 87, 0.12);
+        color: #059669;
+        padding: 0.12rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .badge-page {
+        background-color: rgba(100, 116, 139, 0.15);
+        padding: 0.12rem 0.5rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 600;
     }
     .source-snippet {
-        color: #475569;
+        opacity: 0.85;
         font-style: italic;
         font-size: 0.85rem;
     }
@@ -53,10 +120,46 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
+
+def render_sources(sources: list):
+    if not sources:
+        return
+    with st.expander(f"Sources ({len(sources)})"):
+        for src in sources:
+            meta = format_source_meta(src.get("source", ""))
+            safe_title = html.escape(meta["title"])
+            safe_tag = html.escape(meta["tag"])
+            safe_page = html.escape(str(src.get("page", "")))
+            safe_idx = html.escape(str(src.get("index", "")))
+            safe_snippet = html.escape(str(src.get("snippet", "")).strip())
+
+            st.markdown(
+                f"""
+                <div class="source-card">
+                    <div class="source-header">
+                        <div class="source-title">[{safe_idx}] {safe_title}</div>
+                        <div class="source-badges">
+                            <span class="badge-tag">{safe_tag}</span>
+                            <span class="badge-page">Page {safe_page}</span>
+                        </div>
+                    </div>
+                    <div class="source-snippet">"{safe_snippet}"</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+
 try:
     default_api = st.secrets["API_URL"]
 except Exception:
-    default_api = os.getenv("API_URL", "https://sbp-compliance-copilot-1.onrender.com")
+    default_api = os.getenv("API_URL", "https://onrender.com")
+
+WELCOME_MESSAGE = {
+    "role": "assistant",
+    "content": "Ask any regulatory question across SBP's indexed circulars and frameworks.",
+    "sources": [],
+}
 
 with st.sidebar:
     st.subheader("Settings")
@@ -88,7 +191,7 @@ with st.sidebar:
 
     st.divider()
     if st.button("Clear Chat", use_container_width=True):
-        st.session_state.messages = []
+        st.session_state.messages = [WELCOME_MESSAGE]
         st.session_state.last_pill = None
         st.rerun()
 
@@ -103,13 +206,7 @@ st.markdown(
 )
 
 if "messages" not in st.session_state:
-    st.session_state.messages = [
-        {
-            "role": "assistant",
-            "content": "Ask any regulatory question across SBP's indexed circulars and frameworks.",
-            "sources": [],
-        }
-    ]
+    st.session_state.messages = [WELCOME_MESSAGE]
 
 if "last_pill" not in st.session_state:
     st.session_state.last_pill = None
@@ -117,18 +214,7 @@ if "last_pill" not in st.session_state:
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
-        if msg.get("sources"):
-            with st.expander(f"Sources ({len(msg['sources'])})"):
-                for src in msg["sources"]:
-                    st.markdown(
-                        f"""
-                        <div class="source-card">
-                            <div class="source-title">[{src['index']}] {src['source']} - Page {src['page']}</div>
-                            <div class="source-snippet">"{src['snippet']}"</div>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+        render_sources(msg.get("sources", []))
 
 
 def ask_api(question: str):
@@ -151,18 +237,7 @@ def ask_api(question: str):
                 sources = data.get("sources", [])
 
                 st.markdown(answer)
-                if sources:
-                    with st.expander(f"Sources ({len(sources)})"):
-                        for src in sources:
-                            st.markdown(
-                                f"""
-                                <div class="source-card">
-                                    <div class="source-title">[{src['index']}] {src['source']} - Page {src['page']}</div>
-                                    <div class="source-snippet">"{src['snippet']}"</div>
-                                </div>
-                                """,
-                                unsafe_allow_html=True,
-                            )
+                render_sources(sources)
 
                 st.session_state.messages.append(
                     {"role": "assistant", "content": answer, "sources": sources}

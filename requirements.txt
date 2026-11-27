@@ -7,3 +7,5 @@ python-dotenv
 fastembed
 fastapi
 uvicorn[standard]
+streamlit
+requests

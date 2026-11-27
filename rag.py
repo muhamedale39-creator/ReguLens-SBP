@@ -24,7 +24,7 @@ prompt = ChatPromptTemplate.from_messages(
     [
         ('system', "Answer using only the context below."
          "Cite source like [1]."
-         'if the answer is not there say "Information Related to Your Query is not Found".\n\n'
+         'if the answer is not there say "Information Related to Your Query is not found".\n\n'
          "Context:\n{context}"),
         ("human", "{question}")
     ]
@@ -40,7 +40,7 @@ def ask_sbp(question: str, k: int = 5) -> dict:
     response = chain.invoke({'context': context, 'question': question})
     answer = response.text
 
-    if answer.strip().rstrip(".").lower() == "Information Related to Your Query is not Found":
+    if "not found" in answer.lower():
         return {"answer": answer, "sources": []}
 
     sources = []

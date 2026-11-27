@@ -5,3 +5,5 @@ langchain-qdrant
 pymupdf
 python-dotenv
 fastembed
+fastapi
+uvicorn[standard]

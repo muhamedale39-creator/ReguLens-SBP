@@ -9,40 +9,34 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-DOCUMENT_META = {
-    "bcfrf.pdf": {
-        "title": "Business Conduct & Fair Treatment Framework (BC&FRF)",
-        "tag": "Conduct & Consumer Protection",
-    },
-    "C3-Enclosure-Regulations-EMIs.pdf": {
-        "title": "Regulations for Electronic Money Institutions (EMIs)",
-        "tag": "EMI Regulations",
-    },
-    "digital_banks.pdf": {
-        "title": "Licensing & Regulatory Framework for Digital Banks",
-        "tag": "Digital Banking",
-    },
-    "CL33-Annex-B.pdf": {
-        "title": "AML / CFT / CPF Regulations for SBP-REs",
-        "tag": "AML / CFT",
-    },
-    "PRs-Consumer.pdf": {
-        "title": "Prudential Regulations for Consumer Financing",
-        "tag": "Consumer Finance",
-    },
-    "BPRD_Circular_No_10.pdf": {
-        "title": "Branchless Banking Regulations (BPRD Circular No. 10)",
-        "tag": "Branchless Banking",
-    },
-}
+# Substring-based metadata mapping for all 16 indexed SBP PDFs
+DOCUMENT_META = [
+    ("bcfrf", "Business Conduct & Fair Treatment Framework (BC&FRF)", "Consumer Protection"),
+    ("C3-Enclosure-Regulations-EMIs", "Regulations for Electronic Money Institutions (EMIs)", "EMI Regulations"),
+    ("digital_banks", "Licensing & Regulatory Framework for Digital Banks", "Digital Banking"),
+    ("CL33-Annex-B", "AML / CFT / CPF Regulations for SBP-REs", "AML / CFT"),
+    ("PRs-Consumer", "Prudential Regulations for Consumer Financing", "Consumer Finance"),
+    ("BPRD_Circular_No_10", "Branchless Banking Regulations (BPRD Circular No. 10)", "Branchless Banking"),
+    ("Basel_III", "Instructions for Basel III Implementation in Pakistan", "Basel III / Capital"),
+    ("BPRD-2017-C5", "Enterprise Technology Governance & Risk Management", "Cyber Security"),
+    ("BPRD-2019-C6", "Framework for Enterprise Risk Management & Outsourcing", "Outsourcing"),
+    ("C1-Annex", "Prudential Regulations for Microfinance Banks (MFBs)", "Microfinance"),
+    ("C3-AnnexA_2", "Credit Risk Management & Regulatory Retail Portfolio", "Credit Risk"),
+    ("IFPD-2024-C8", "Shariah Governance Framework for Islamic Banking", "Islamic Banking"),
+    ("PRsAgriApproved", "Prudential Regulations for Agriculture Financing", "Agri Finance"),
+    ("PRs-IPF-June-24", "Prudential Regulations for Corporate / Commercial Banking", "Corporate Banking"),
+    ("SHSFD-C4-2026", "Prudential Regulations for Housing Finance", "Housing Finance"),
+    ("Prudential_Regulations_for_SM", "Prudential Regulations for SME Financing", "SME Finance"),
+]
 
 
 def format_source_meta(raw_path: str) -> dict:
     filename = os.path.basename(str(raw_path).replace("\\", "/"))
-    return DOCUMENT_META.get(
-        filename,
-        {"title": filename, "tag": "SBP Circular"},
-    )
+    lower_name = filename.lower()
+    for key, title, tag in DOCUMENT_META:
+        if key.lower() in lower_name:
+            return {"title": title, "tag": tag}
+    return {"title": filename, "tag": "SBP Circular"}
 
 
 st.markdown(
@@ -157,14 +151,14 @@ except Exception:
 
 WELCOME_MESSAGE = {
     "role": "assistant",
-    "content": "Ask any regulatory question across SBP's indexed circulars and frameworks.",
+    "content": "Ask any regulatory question across 16 indexed State Bank of Pakistan circulars and frameworks.",
     "sources": [],
 }
 
 with st.sidebar:
     st.subheader("Settings")
     api_url = st.text_input("Backend API URL", value=default_api).rstrip("/")
-    top_k = st.slider("Top K Chunks", min_value=2, max_value=10, value=5)
+    top_k = st.slider("Top K Chunks", min_value=2, max_value=12, value=8)
 
     if st.button("Check API Status", use_container_width=True):
         try:
@@ -177,17 +171,9 @@ with st.sidebar:
             st.error("API Unreachable")
 
     st.divider()
-    st.subheader("Indexed Frameworks")
-    st.markdown(
-        """
-        - BC&FRF (Business Conduct & Fair Treatment)
-        - EMI Regulations (Electronic Money Institutions)
-        - Digital Banks Licensing & Regulatory Framework
-        - AML / CFT / CPF Regulations for SBP-REs
-        - Consumer Financing Prudential Regulations
-        - Branchless Banking (BPRD Circular No. 10)
-        """
-    )
+    with st.expander(f"Indexed Frameworks ({len(DOCUMENT_META)})", expanded=False):
+        for _, title, _ in DOCUMENT_META:
+            st.markdown(f"- {title}")
 
     st.divider()
     if st.button("Clear Chat", use_container_width=True):
@@ -199,7 +185,7 @@ st.markdown(
     """
     <div class="main-header">
         <h1>ReguLens SBP</h1>
-        <p>Regulatory Compliance Assistant for State Bank of Pakistan Frameworks</p>
+        <p>Regulatory Compliance Assistant across 16 State Bank of Pakistan Frameworks</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -223,7 +209,7 @@ def ask_api(question: str):
         st.markdown(question)
 
     with st.chat_message("assistant"):
-        with st.spinner("Searching..."):
+        with st.spinner("Searching SBP frameworks..."):
             try:
                 res = requests.post(
                     f"{api_url}/ask",
@@ -250,10 +236,10 @@ def ask_api(question: str):
 
 
 samples = [
-    "What is the initial and ongoing capital requirement for an EMI?",
     "Compare MCR for a Digital Retail Bank vs a Digital Full Bank.",
-    "What is the free lookup period for subscription-based banking services?",
-    "What are the auto financing down payment and used car age limits?",
+    "What is the minimum CET1 ratio and Tier 1 leverage ratio under Basel III?",
+    "What is the annual sales turnover range of a Small Enterprise?",
+    "Within how many hours must cyber security breaches be reported to SBP?",
 ]
 
 picked = st.pills("Suggested questions", samples, label_visibility="collapsed")

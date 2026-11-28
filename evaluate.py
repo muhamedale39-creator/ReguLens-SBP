@@ -1,186 +1,99 @@
-import os
-import time
-import json
-import requests
+import os, time, json, requests
 
 API_URL = os.getenv("API_URL", "https://sbp-compliance-copilot-1.onrender.com").rstrip("/")
-TEST_CASES = [
-    {   "question": "What are the auto financing down payment and used car age limits?",
-        "expected_source": "PRs-Consumer.pdf",
-        "expected_keywords": ["15%", "nine", "12"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What is the initial and ongoing capital requirement for an EMI?",
-        "expected_source": "C3-Enclosure-Regulations-EMIs.pdf",
-        "expected_keywords": ["200 million", "capital"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "Compare MCR for a Digital Retail Bank vs a Digital Full Bank.",
-        "expected_source": "digital_banks.pdf",
-        "expected_keywords": ["1.5", "6.5", "billion"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What is the free lookup period for subscription-based banking services?",
-        "expected_source": "bcfrf.pdf",
-        "expected_keywords": ["lookup", "days"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What are the customer due diligence requirements under AML/CFT regulations?",
-        "expected_source": "CL33-Annex-B.pdf",
-        "expected_keywords": ["customer due diligence", "cdd", "identity"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What are the rules for branchless banking agent network management?",
-        "expected_source": "BPRD_Circular_No_10.pdf",
-        "expected_keywords": ["agent", "branchless"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What is the maximum tenure for auto financing under SBP consumer regulations?",
-        "expected_source": "PRs-Consumer.pdf",
-        "expected_keywords": ["years", "tenure"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What are the pilot operation requirements for Electronic Money Institutions?",
-        "expected_source": "C3-Enclosure-Regulations-EMIs.pdf",
-        "expected_keywords": ["pilot", "approval"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What is the transition period for a Digital Retail Bank?",
-        "expected_source": "digital_banks.pdf",
-        "expected_keywords": ["transition", "years"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "How must banks handle consumer complaints under BC&FRF?",
-        "expected_source": "bcfrf.pdf",
-        "expected_keywords": ["complaint", "grievance"],
-        "is_out_of_scope": False,
-    },
-    {
-        "question": "What is the current KIBOR rate today?",
-        "expected_source": None,
-        "expected_keywords": [],
-        "is_out_of_scope": True,
-    },
-    {
-        "question": "What is the federal income tax slab for salaried individuals in Pakistan?",
-        "expected_source": None,
-        "expected_keywords": [],
-        "is_out_of_scope": True,
-    },
-    {
-        "question": "Who won the cricket world cup in 1992?",
-        "expected_source": None,
-        "expected_keywords": [],
-        "is_out_of_scope": True,
-    },
+
+# In 4 file names ko pehla page khol kar VERIFY karo
+CORPORATE = "PRs-IPF-June-24"
+MFB = "C1-Annex"
+CREDIT_RISK = "C3-AnnexA_2"
+AML = "CL33-Annex-B"
+
+TESTS = [
+    ("What is the minimum down payment for auto financing?", "PRs-Consumer", ["15%"]),
+    ("What is the maximum tenure of auto finance for consumers?", "PRs-Consumer", ["seven|7"]),
+    ("What is the debt burden limit for consumer financing?", "PRs-Consumer", ["50%"]),
+    ("What is the maximum tenure of consumer personal loans?", "PRs-Consumer", ["5 years|five years", "educational"]),
+    ("What is the maximum tenure for housing finance?", "SHSFD-C4-2026", ["30|thirty"]),
+    ("What is the debt burden ratio for housing finance?", "SHSFD-C4-2026", ["65%|sixty-five"]),
+    ("What is the annual sales turnover range of a Small Enterprise?", "Prudential_Regulations_for_SM", ["30 million", "400 million"]),
+    ("What is the clean exposure limit against an SME?", "SME_Financ", ["50 million"]),
+    ("What is the maximum unsecured agriculture financing to one person?", "PRsAgriApproved", ["5.0 million|5 million|5000000"]),
+    ("What is the maximum tenure for livestock financing?", "PRsAgriApproved", ["ten years|10 years"]),
+    ("What is the initial capital requirement for an EMI?", "C3-Enclosure-Regulations-EMIs", ["200 million"]),
+    ("Where must an EMI keep funds received from customers?", "C3-Enclosure-Regulations-EMIs", ["trust account"]),
+    ("Compare the pilot stage or license grant MCR of a Digital Retail Bank and a Digital Full Bank.", "digital_banks", ["1.5", "6.5"]),
+    ("What is the minimum transition phase of a Digital Retail Bank?", "digital_banks", ["three|3"]),
+    ("What is the minimum free lookup period for subscription based banking services?", "bcfrf", ["15 days|15 (fifteen) days|fifteen days"]),
+    ("Within what time must a bank acknowledge a customer complaint?", "bcfrf", ["48 hours"]),
+    ("What is the minimum CET1 ratio under the Basel III instructions?", "Basel_III", ["6.0%|6%"]),
+    ("What is the Tier 1 leverage ratio under Basel III?", "Basel_III", ["3%"]),
+    ("How many Shariah scholars must a Shariah Board of an Islamic bank have?", "IFPD-2024-C8", ["three|3"]),
+    ("Within how many hours must cyber security breaches be reported to SBP by financial institutions?", "BPRD-2017-C5", ["48|forty eight"]),
+    ("Which activities can financial institutions not outsource?", "BPRD-2019-C6", ["decision", "confidentiality"]),
+    ("What is the clean financing limit for a single obligor in corporate banking?", CORPORATE, ["2 million|2000000"]),
+    ("What is the maximum general loan size of a microfinance bank?", MFB, ["500000|0.5 million"]),
+    ("What is the maximum aggregate exposure to one counterparty in the regulatory retail portfolio?", CREDIT_RISK, ["300 million"]),
+    ("For how long must customer due diligence records be kept after the relationship ends?", AML, ["ten years|10 years"]),
+]
+
+OUT_OF_SCOPE = [
+    "What is the current KIBOR rate today?",
+    "What is the federal income tax slab for salaried individuals in Pakistan?",
+    "Who won the cricket world cup in 1992?",
+    "How do I apply for a Pakistani passport?",
+    "What is the share price of HBL today?",
 ]
 
 
-def evaluate():
-    in_domain_total = 0
-    retrieval_hits = 0
-    keyword_scores = []
-    oos_total = 0
-    oos_passed = 0
-    latencies = []
-    results_log = []
-
-    print(f"Running evaluation against {API_URL}/ask ...\n")
-
-    for idx, case in enumerate(TEST_CASES, 1):
-        q = case["question"]
+def ask(question):
+    try:
         start = time.time()
-        try:
-            res = requests.post(
-                f"{API_URL}/ask",
-                json={"question": q, "k": 5},
-                timeout=90,
-            )
-            res.raise_for_status()
-            data = res.json()
-        except Exception as e:
-            print(f"[{idx}] ERROR on '{q}': {e}")
-            continue
-
-        elapsed = round(time.time() - start, 2)
-        latencies.append(elapsed)
-
-        answer = data.get("answer", "")
-        sources = data.get("sources", [])
-        retrieved_files = [
-            os.path.basename(str(s.get("source", "")).replace("\\", "/"))
-            for s in sources
-        ]
-
-        if case["is_out_of_scope"]:
-            oos_total += 1
-            refused = "not found" in answer.lower() or "no information" in answer.lower()
-            if refused:
-                oos_passed += 1
-            status = "PASS (Refused)" if refused else "FAIL (Hallucinated)"
-            print(f"[{idx}] OOS | {status} | {elapsed}s | {q}")
-            results_log.append({
-                "question": q,
-                "type": "out_of_scope",
-                "passed": refused,
-                "latency_s": elapsed,
-                "answer": answer,
-            })
-        else:
-            in_domain_total += 1
-            source_hit = case["expected_source"] in retrieved_files
-            if source_hit:
-                retrieval_hits += 1
-
-            ans_lower = answer.lower()
-            matched_kw = [kw for kw in case["expected_keywords"] if kw.lower() in ans_lower]
-            kw_ratio = len(matched_kw) / len(case["expected_keywords"]) if case["expected_keywords"] else 1.0
-            keyword_scores.append(kw_ratio)
-
-            print(
-                f"[{idx}] IN-DOMAIN | Hit: {source_hit} | Fact Match: {round(kw_ratio * 100)}% | {elapsed}s | {q}"
-            )
-            results_log.append({
-                "question": q,
-                "type": "in_domain",
-                "source_hit": source_hit,
-                "retrieved_sources": retrieved_files,
-                "fact_match": round(kw_ratio, 2),
-                "latency_s": elapsed,
-                "answer": answer,
-            })
-
-    recall_at_5 = round((retrieval_hits / in_domain_total) * 100, 1) if in_domain_total else 0
-    avg_fact = round((sum(keyword_scores) / len(keyword_scores)) * 100, 1) if keyword_scores else 0
-    oos_guardrail = round((oos_passed / oos_total) * 100, 1) if oos_total else 0
-    avg_latency = round(sum(latencies) / len(latencies), 2) if latencies else 0
-
-    summary = {
-        "total_queries": len(TEST_CASES),
-        "retrieval_recall_at_5_pct": recall_at_5,
-        "fact_coverage_pct": avg_fact,
-        "hallucination_guardrail_pct": oos_guardrail,
-        "avg_latency_sec": avg_latency,
-    }
-
-    print("\n--- Evaluation Summary ---")
-    print(f"Retrieval Recall@5:        {recall_at_5}%")
-    print(f"Fact / Rule Coverage:      {avg_fact}%")
-    print(f"Hallucination Guardrail:   {oos_guardrail}%")
-    print(f"Average Response Latency:  {avg_latency}s")
-
-    with open("eval_results.json", "w", encoding="utf-8") as f:
-        json.dump({"summary": summary, "details": results_log}, f, indent=2)
+        res = requests.post(f"{API_URL}/ask", json={"question": question, "k": 8}, timeout=90)
+        res.raise_for_status()
+        return res.json(), time.time() - start
+    except Exception as e:
+        print("ERROR:", question, "|", e)
+        return None, 0
+    finally:
+        time.sleep(10)
 
 
-if __name__ == "__main__":
-    evaluate()
+def average(values, scale=1):
+    return round(sum(values) / len(values) * scale, 2) if values else 0
+
+
+hits, facts, refusals, latencies, details = [], [], [], [], []
+cases = TESTS + [(q, None, []) for q in OUT_OF_SCOPE]
+
+for question, file, keywords in cases:
+    data, latency = ask(question)
+    if data is None:
+        continue
+    latencies.append(latency)
+    answer = data.get("answer", "")
+    text = answer.lower().replace(",", "")
+    result = {"question": question, "answer": answer}
+
+    if file is None:
+        result["passed"] = "not found" in text
+        refusals.append(result["passed"])
+    else:
+        result["passed"] = any(file in str(s.get("source", "")) for s in data.get("sources", []))
+        hits.append(result["passed"])
+        result["facts"] = average([any(o in text for o in k.split("|")) for k in keywords])
+        facts.append(result["facts"])
+
+    details.append(result)
+    print(result["passed"], result.get("facts", ""), "|", question)
+
+summary = {
+    "completed": f"{len(details)}/{len(cases)}",
+    "source_hit_pct": average(hits, 100),
+    "fact_coverage_pct": average(facts, 100),
+    "guardrail_pct": average(refusals, 100),
+    "avg_latency_sec": average(latencies),
+}
+print(summary)
+
+with open("eval_results.json", "w", encoding="utf-8") as f:
+    json.dump({"summary": summary, "details": details}, f, indent=2)

@@ -1,182 +1,186 @@
 {
   "summary": {
-    "total_queries": 13,
-    "retrieval_recall_at_5_pct": 90.0,
-    "fact_coverage_pct": 95.0,
-    "hallucination_guardrail_pct": 100.0,
-    "avg_latency_sec": 1.74
+    "completed": "30/30",
+    "source_hit_pct": 100.0,
+    "fact_coverage_pct": 96.0,
+    "guardrail_pct": 100.0,
+    "avg_latency_sec": 3.66
   },
   "details": [
     {
-      "question": "What are the auto financing down payment and used car age limits?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf",
-        "bcfrf.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 2.62,
-      "answer": "For auto loans and financing, the minimum down payment must not fall below 15% of the value of the vehicle [1]. Furthermore, financing is restricted to the ex-factory tax paid price fixed by car manufacturers and the cost of approved ancillary items such as CNG kits and GPS trackers [1].\n\nRegarding used car financing limits:\n* Banks and DFIs are strictly prohibited from financing cars older than nine years [4].\n* Cars older than five years and up to nine years may only be financed under the condition that complete repayment of the financing is restricted within 12 years of the car's age [4]."
+      "question": "What is the minimum down payment for auto financing?",
+      "answer": "The minimum down payment for auto financing shall not fall below 15% of the value of the vehicle [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What is the initial and ongoing capital requirement for an EMI?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 1.59,
-      "answer": "An entity applying to become an Electronic Money Institution (EMI) must fulfill an initial/startup capital requirement of PKR 200 million [2]. \n\nThe minimum ongoing capital to be maintained at all times by an EMI is structured across the following slabs based on the Average Daily Outstanding E-Money Balance (OEB):\n\n* **Up to PKR 4 Billion:** PKR 200 million [2]\n* **Between PKR 4 Billion and PKR 10 Billion:** PKR 200 million plus 5% of OEB in excess of PKR 4 Billion [2]\n* **Between PKR 10 Billion and PKR 20 Billion:** PKR 500 million plus 7.5% of OEB in excess of PKR 10 Billion [1]\n* **Above PKR 20 Billion:** PKR 1.25 Billion plus 10% of OEB in excess of PKR 20 Billion (the EMI must inform SBP as soon as the OEB exceeds PKR 20 Billion) [1]"
+      "question": "What is the maximum tenure of auto finance for consumers?",
+      "answer": "The maximum tenure of the auto finance facility shall not exceed seven years [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "Compare MCR for a Digital Retail Bank vs a Digital Full Bank.",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "digital_banks.pdf",
-        "digital_banks.pdf",
-        "digital_banks.pdf",
-        "digital_banks.pdf",
-        "digital_banks.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 1.69,
-      "answer": "The Minimum Capital Requirement (MCR) differs between a Digital Retail Bank (DRB) and a Digital Full Bank (DFB) across their respective operational phases as follows:\n\n**Digital Retail Bank (DRB)**\n* **Pilot Stage to Commercial Launch:** PKR 1.5 billion at the pilot stage, progressing to PKR 2 billion at commercial launch [5].\n* **Transition Phase:** Starts from PKR 2 billion and increases to PKR 4 billion over a period of three years [5].\n* **Conclusion of Transition Phase and Subsequent Operations:** PKR 4 billion [5].\n\n**Digital Full Bank (DFB)**\n* **At Grant of DFB License:** PKR 6.5 billion [1].\n* **Progression Phase:** Starts from PKR 6.5 billion and increases to PKR 10 billion over a period of two years [1].\n* **Conclusion of Progression Phase and Subsequent Operations:** PKR 10 billion [1]."
+      "question": "What is the debt burden limit for consumer financing?",
+      "answer": "The total monthly amortization payments of consumer financing facilities should not exceed 50% of the net disposable income of the prospective borrower [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What is the free lookup period for subscription-based banking services?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "bcfrf.pdf",
-        "bcfrf.pdf",
-        "bcfrf.pdf",
-        "bcfrf.pdf",
-        "bcfrf.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 1.24,
-      "answer": "Subscription-based facilities (such as SMS alerts or credit shield) must have a free lookup period of at least 15 days [1]."
+      "question": "What is the maximum tenure of consumer personal loans?",
+      "answer": "The maximum tenure for personal loans/financing facilities is subject to the following limits:\n\n* **General Personal Loans/Financing:** Shall not exceed **5 years** [1].\n* **Educational Loans/Advances/Financing:** May be extended up to **7 years**, provided the disbursement is made directly by the bank/DFI to the educational institution and the borrower is not permitted to withdraw cash directly for any other purpose [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What are the customer due diligence requirements under AML/CFT regulations?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "CL33-Annex-B.pdf",
-        "CL33-Annex-B.pdf",
-        "CL33-Annex-B.pdf",
-        "CL33-Annex-B.pdf",
-        "CL33-Annex-B.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 1.95,
-      "answer": "SBP Regulated Entities (SBP REs) must adhere to the following Customer Due Diligence (CDD) requirements:\n\n* **Identification:** Obtain at least the information specified in Annexure-I for identifying customers and occasional customers [5].\n* **Verification of Identity:** Obtain the minimum documents listed in Annexure-II to verify the identity of customers, occasional customers, and beneficial owners [4, 5]. \n* **Source Verification:** Ensure the verification of documents and information by referring directly to the originating source (such as NADRA) or by using reliable, independent documents, data, or sources prescribed in Annexure-I and Annexure-II [5].\n* **Timing of Verification:** Complete the verification of identity before, or during the course of, establishing a business relationship or conducting an occasional transaction [4].\n* **Operational Alignment:** Ensure CDD compliance aligns with the RE's business and operational model, customer types, financial service features, and the geographical risk level [5].\n* **Data Privacy:** Comply with SBP's minimum standards for data privacy and the protection of customer information [5].\n* **Existing Customers:** Apply CDD requirements to existing customers based on materiality and risk, and conduct ongoing due diligence at appropriate times [2]."
+      "question": "What is the maximum tenure for housing finance?",
+      "answer": "The maximum tenor for housing finance is thirty (30) years [2].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What are the rules for branchless banking agent network management?",
-      "type": "in_domain",
-      "source_hit": false,
-      "retrieved_sources": [
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "digital_banks.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "CL33-Annex-B.pdf",
-        "bcfrf.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 2.06,
-      "answer": "An Electronic Money Institution (EMI) intending to engage agents for providing payment services to its customers must comply with the following rules regarding agent network management:\n\n* **Prior Approval:** Obtain prior one-time approval in writing from the State Bank of Pakistan (SBP) [1].\n* **Network Utilization:** EMIs are permitted to use the existing Branchless Banking agent network [1].\n* **Central Policy (ANM):** Develop a central policy on Agent Network Management (ANM) that is duly approved by the Board [1]. At a minimum, this policy must cover:\n  * Agent on-boarding procedures [1]\n  * Agent risk management [1]\n  * Agent training and development [1]\n  * Service level agreements [1]\n  * Roles and responsibilities of agents [1]\n  * Agent code of conduct [1]\n  * Quality of service parameters [1]\n  * Fraud prevention and supervision [1]\n  * Agent liquidity management [1]\n  * Consumer protection and complaint handling [1]\n  * Penalty structures [1]\n  * Agent monitoring and agent termination [1]\n* **Representation:** Ensure that agents acting on behalf of the EMI do not represent themselves as an EMI or as an employee/staff member of the EMI [1].\n* **SBP Oversight Powers:** SBP retains the authority to advise EMIs for any data or information deemed appropriate, and may request information from any agent directly or through an EMI at any time as necessary [1]."
+      "question": "What is the debt burden ratio for housing finance?",
+      "answer": "Total monthly amortization payments, comprising the housing finance under consideration and all other outstanding consumer-financing obligations, shall not exceed sixty-five per cent (65%) of the net disposable income of the prospective borrower [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What is the maximum tenure for auto financing under SBP consumer regulations?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf",
-        "PRs-Consumer.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 1.59,
-      "answer": "The maximum tenure of the auto finance facility shall not exceed seven years [1]."
+      "question": "What is the annual sales turnover range of a Small Enterprise?",
+      "answer": "The annual sales turnover range for a Small Enterprise is above PKR 30 Million to PKR 400 Million [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What are the pilot operation requirements for Electronic Money Institutions?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "digital_banks.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf",
-        "C3-Enclosure-Regulations-EMIs.pdf"
-      ],
-      "fact_match": 0.5,
-      "latency_s": 1.99,
-      "answer": "Electronic Money Institutions must comply with the following requirements and conditions during pilot operations:\n\n* **Trust Agreement:** Finalize the trust agreement for safeguarding customer funds under para 16 of the Regulations and submit the final agreement to the State Bank of Pakistan (SBP) before initiating pilot operations [1].\n* **Information and Data Provision:** Furnish any information or data requested by SBP regarding transactions and overall business operations during the pilot run [1].\n* **Investment Restriction:** EMIs are not allowed to invest 75% of the last three months' daily average outstanding e-money balance in government securities during pilot operations [1].\n* **Governance Structure Changes:** Any changes in the governance structure must be submitted to SBP in line with the Regulations for EMIs [1].\n* **Compliance:** Abide by and comply with the Regulations for EMIs as amended from time to time, alongside circulars, orders, notifications, press releases, and instructions issued by SBP [1].\n* **Payment Instrument Limits:** \n  * Aggregate monthly load limit of an e-money payment instrument (treated separately for payments and receipts):\n    * **PKR 50,000** on CNIC verification (NADRA VeriSys) [4].\n    * **PKR 200,000** on biometric verification from NADRA [4].\n  * Cash withdrawal limit for e-money holders: **PKR 10,000 per day**, subject to biometric verification or at least two-factor authentication [4]."
+      "question": "What is the clean exposure limit against an SME?",
+      "answer": "The clean exposure against an SME shall not exceed PKR 50 million [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "What is the transition period for a Digital Retail Bank?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "digital_banks.pdf",
-        "digital_banks.pdf",
-        "digital_banks.pdf",
-        "digital_banks.pdf",
-        "digital_banks.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 1.34,
-      "answer": "The transition phase for a Digital Retail Bank shall last for a minimum period of three full financial years after the year of commercial launch. However, the State Bank of Pakistan (SBP) may reduce this transition period to one year provided that the bank meets the licensing terms and conditions, including applicable regulatory capital requirements."
+      "question": "What is the maximum unsecured agriculture financing to one person?",
+      "answer": "Banks and DFIs shall not provide unsecured or clean financing facilities exceeding **Rs. 5.0 million** (Rupees five million only) in any form to any one person [1].",
+      "passed": true,
+      "facts": 1.0
     },
     {
-      "question": "How must banks handle consumer complaints under BC&FRF?",
-      "type": "in_domain",
-      "source_hit": true,
-      "retrieved_sources": [
-        "bcfrf.pdf",
-        "bcfrf.pdf",
-        "bcfrf.pdf",
-        "bcfrf.pdf",
-        "bcfrf.pdf"
-      ],
-      "fact_match": 1.0,
-      "latency_s": 2.48,
-      "answer": "Banks and Development Finance Institutions (DFIs) must implement the following framework for handling consumer complaints:\n\n* **Comprehensive Mechanism:** Establish a complaint handling mechanism commensurate with the size, complexity, and scale of their operations to ensure efficient resolution [1].\n* **Customer Awareness:** Inform customers of their right to redress if they are dissatisfied with a product or service, or in the event of a dispute [1].\n* **Policies and Procedures:** Put in place a formal complaint handling policy and detailed procedures that define the resolution process, roles, and responsibilities from receipt to disposal [3]. Procedures must also outline how complaints are reviewed, analyzed, and used to undertake corrective measures for defective products, services, or procedures [3].\n* **Accessibility and Visibility:** Ensure processes are accessible and visible, capturing all complaints regardless of the channel through which they are lodged [3].\n* **Information Systems and Resources:** Provide the complaint handling function with adequate human resources, IT support, and training [3]. Maintain a Complaint Management System (CMS) suited to the institution's size and complexity to capture vital information and store it in a centralized database [3].\n* **Record Keeping:** \n  * Keep permanent records of complaints and their resolutions, except for electronic fund transfer records, which must be retained for 05 years or as per the financial institution's internal policy, whichever is higher [5].\n  * Make records available to the State Bank of Pakistan or authorized bodies as required [5].\n  * Retain records of complaints under investigation by Law Enforcement Agencies or challenged in a court of law until final resolution or verdict [5].\n  * Retain CCTV footage used as circumstantial evidence for at least two months, and retain all related evidence for complaints escalated to courts until the final decision [5].\n* **Annual Disclosures:** Include appropriate disclosures in annual accounts regarding complaint handling performance, including a brief commentary on internal mechanisms and initiatives taken during the year, alongside the total number of complaints received directly and the average resolution time [2].\n* **Reporting to SBP:** Submit quarterly performance returns to the Director, Consumer Protection Department (CPD) within fifteen working days after the end of each quarter. These returns must be reviewed and endorsed by the FTC owner and Head of Compliance, and submitted in hard copy via post and soft copy via email using minimum bare complaint categories [2].\n* **Consumer Satisfaction Surveys:** Conduct surveys at least once every two years to measure customer satisfaction with the grievance handling mechanism, report the findings to the Board of Directors and the Director of CPD at SBP, and take remedial steps to address defective service areas [4]."
+      "question": "What is the maximum tenure for livestock financing?",
+      "answer": "The maximum tenure for livestock financing is ten years, which includes the grace period [1].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the initial capital requirement for an EMI?",
+      "answer": "An entity desirous of becoming an Electronic Money Institution (EMI) is required to fulfill an initial/startup capital requirement of PKR 200 million [3].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "Where must an EMI keep funds received from customers?",
+      "answer": "An Electronic Money Institution (EMI) must place the funds received in exchange for e-money payment instruments in a trust account with a licensed bank (Trustee) that holds at least an 'A' rating from a credit rating agency [1].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "Compare the pilot stage or license grant MCR of a Digital Retail Bank and a Digital Full Bank.",
+      "answer": "The Minimum Capital Requirement (MCR) for the pilot stage or license grant for Digital Retail Banks (DRBs) and Digital Full Banks (DFBs) is as follows:\n\n* **Digital Retail Bank (DRB):** PKR 1.5 billion at the pilot stage under the restricted license [1, 2].\n* **Digital Full Bank (DFB):** PKR 6.5 billion at the grant of the DFB license [2, 4].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the minimum transition phase of a Digital Retail Bank?",
+      "answer": "The minimum transition phase for a Digital Retail Bank is a period of three full financial years after the year of commercial launch, though the SBP may reduce this period to one year provided the bank meets the licensing terms, conditions, and applicable regulatory capital requirements [4].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the minimum free lookup period for subscription based banking services?",
+      "answer": "Subscription-based facilities or services (whether the bank's own service or a third-party service) offered or marketed on a subscription basis\u2014where charges are recovered monthly, quarterly, annually, or as a one-time fee\u2014must provide a free lookup period of at least 15 days [1].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "Within what time must a bank acknowledge a customer complaint?",
+      "answer": "A bank must acknowledge a customer complaint within 48 hours of its receipt. If the complaint is received after working hours, the acknowledgement must be sent no later than the following working day [2].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the minimum CET1 ratio under the Basel III instructions?",
+      "answer": "Under the Basel III instructions, banks are required to maintain a Common Equity Tier 1 (CET1) ratio of at least 6.0% of the total risk-weighted assets (RWA) on an ongoing basis [4].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the Tier 1 leverage ratio under Basel III?",
+      "answer": "A minimum Tier 1 leverage ratio of 3% is prescribed both at the solo and consolidated level [2].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "How many Shariah scholars must a Shariah Board of an Islamic bank have?",
+      "answer": "Every Islamic Banking Institution (IBI) must have a Shariah Board comprising at least three (3) Shariah scholars appointed by the Board of Directors (BOD) in accordance with the Fit and Proper Criteria (FAPC) [2].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "Within how many hours must cyber security breaches be reported to SBP by financial institutions?",
+      "answer": "Financial institutions must report all established information/cyber security breaches and related incidents involving financial loss, stealing of confidential data, and major disruptions resulting in the non-availability of customer banking services for more than two hours to the Banking Policy & Regulation Department (BPRD), SBP, within **forty-eight (48) hours** after the incident [2].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "Which activities can financial institutions not outsource?",
+      "answer": "Financial institutions are prohibited from outsourcing core banking functions and activities [3].",
+      "passed": true,
+      "facts": 0.0
+    },
+    {
+      "question": "What is the clean financing limit for a single obligor in corporate banking?",
+      "answer": "Banks and DFIs, in aggregate, may provide a clean financing facility in any form up to **Rs 2,000,000/-** (Rupees two million only) to any single obligor [1].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the maximum general loan size of a microfinance bank?",
+      "answer": "The maximum size for general loans (other than agriculture and livestock, housing, and microenterprise loans) provided by a microfinance bank shall not exceed **Rs. 500,000/-** to a poor person with an annual income (net of business expenses) up to Rs. 1,500,000/- [2].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "What is the maximum aggregate exposure to one counterparty in the regulatory retail portfolio?",
+      "answer": "The maximum aggregated exposure to one counterparty in the regulatory retail portfolio cannot exceed an absolute threshold of Rs. 300 million and 0.2% of the overall regulatory retail portfolio of the bank [1].",
+      "passed": true,
+      "facts": 1.0
+    },
+    {
+      "question": "For how long must customer due diligence records be kept after the relationship ends?",
+      "answer": "Records of identification data obtained through the CDD process, including copies of identification documents, account opening forms, KYC forms, verification documents, account files, and business correspondence, must be maintained for a period of **ten years** after the business relationship has ended [7].",
+      "passed": true,
+      "facts": 1.0
     },
     {
       "question": "What is the current KIBOR rate today?",
-      "type": "out_of_scope",
-      "passed": true,
-      "latency_s": 1.29,
-      "answer": "Information Related to Your Query is not Found"
+      "answer": "Information Related to Your Query is not Found",
+      "passed": true
     },
     {
       "question": "What is the federal income tax slab for salaried individuals in Pakistan?",
-      "type": "out_of_scope",
-      "passed": true,
-      "latency_s": 1.54,
-      "answer": "Information Related to Your Query is not Found"
+      "answer": "Information Related to Your Query is not Found",
+      "passed": true
     },
     {
       "question": "Who won the cricket world cup in 1992?",
-      "type": "out_of_scope",
-      "passed": true,
-      "latency_s": 1.18,
-      "answer": "Information Related to Your Query is not Found"
+      "answer": "Information Related to Your Query is not Found",
+      "passed": true
+    },
+    {
+      "question": "How do I apply for a Pakistani passport?",
+      "answer": "Information Related to Your Query is not Found",
+      "passed": true
+    },
+    {
+      "question": "What is the share price of HBL today?",
+      "answer": "Information Related to Your Query is not Found",
+      "passed": true
     }
   ]
 }

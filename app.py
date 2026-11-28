@@ -9,7 +9,6 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Substring-based metadata mapping for all 16 indexed SBP PDFs
 DOCUMENT_META = [
     ("bcfrf", "Business Conduct & Fair Treatment Framework (BC&FRF)", "Consumer Protection"),
     ("C3-Enclosure-Regulations-EMIs", "Regulations for Electronic Money Institutions (EMIs)", "EMI Regulations"),
